@@ -1,12 +1,13 @@
 import express from 'express'
-import dotenv from 'dotenv'
-const app = express();
-dotenv.config()
+import { convertMarkdown } from './controller/convert.controller.js';
+import { errorHandler } from './middleware/errorHandler.js';
+export const app = express();
+app.use(express.json())
 
-const port = process.env.PORT || 3000;
-app.get('/', (req,res) => {
+app.get('/',(req,res) => {
   res.send("Hello")
 })
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`)
-})
+app.post('/api/convert', convertMarkdown)
+app.use(errorHandler)
+
+
