@@ -1,5 +1,6 @@
 // run in between code like error handling
 import type { NextFunction, Request, Response } from 'express'
+import multer from 'multer'
 
 export const errorHandler = (
   err: any,
@@ -16,7 +17,12 @@ export const errorHandler = (
   if (statusCode === 500) {
     console.error(err) // log it for yourself
   }
-
+if (err instanceof multer.MulterError) {
+  const message =
+    err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 1 MB)' : err.message
+  return res.status(400).json({ message })
+}
+  
   res.status(statusCode).json({
     message: statusCode === 500 ? 'Internal server error' : err.message,
   })
