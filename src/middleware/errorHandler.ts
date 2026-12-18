@@ -7,6 +7,10 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
+  if(res.headersSent){
+    console.error('Error after response was sent:', err)
+    return(next(err))
+  }
   const statusCode = err.statusCode ?? err.status ?? 500
 
   if (statusCode === 500) {
