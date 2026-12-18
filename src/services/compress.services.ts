@@ -18,28 +18,28 @@ export const compressedPdf = async(pdf:Buffer):Promise<CompressionResult> => {
   const outPath = path.join(dir, 'out.pdf')
   try{
     await writeFile(inPath, pdf)
+    const timeoutMs = Number(process.env.COMPRESSION_TIMEOUT_MS) || 60_000
     await execFileAsync(
       'gs',
-      [
-        '-sDEVICE = pdfwrite',
-        '-dCompatibilityLevel=1.4',
-        '-dPDFSETTINGS = /ebook',
-        '-dNOPAUSE',
-        '-dQUIET',
-        '-dBATCH',
-        '-sOutputFile = ${outPath}', 
-        inPath,
-      ],
-      {timeout: 60_000}
-    )
+  [
+    '-sDEVICE=pdfwrite',
+    '-dCompatibilityLevel=1.4',
+    '-dPDFSETTINGS=/ebook',
+    '-dNOPAUSE',
+    '-dQUIET',
+    '-dBATCH',
+    `-sOutputFile=${outPath}`,
+    inPath,
+  ],
+  { timeout: timeoutMs }    )
     const output = await readFile(outPath)
+     console.log('gs output size:', output.length, 'original:', pdfSize)
     if(output.length < pdfSize){
       return{
         buffer: output,
         pdfSize,
         compressedSize:output.length,
-        ratio:Number((((pdfSize - output.length) / pdfSize) * 1000).toFixed(2)),
-        compressed: true,
+        ratio: Number((((pdfSize - output.length) / pdfSize) * 100).toFixed(2)),        compressed: true,
       }
     }
     return {buffer: pdf, pdfSize, compressedSize: pdfSize, ratio:0, compressed: false}
