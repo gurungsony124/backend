@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { markdownToHtml } from '../services/markdown.services.js'
 import { htmlToPdf } from '../services/pdf.services.js'
 import { AppError } from '../utils/appError.js'
+import { compressedPdf } from '../services/compress.services.js'
 
 export const convertMarkdown = async (
   req: Request,
@@ -26,13 +27,19 @@ export const convertMarkdown = async (
 
     const html = markdownToHtml(markdownText)
     const pdfBuffer = await htmlToPdf(html)
+    const result = await compressedPdf(pdfBuffer)
+
 
     const baseName = filename.replace(/\.(md|markdown)$/i, '').replace(/[^\w.-]/g, '_')
     const pdfName = `${baseName || 'converted'}.pdf`
 
-    res.setHeader('Content-Type', 'application/pdf')
-    res.setHeader('Content-Disposition', `attachment; filename="${pdfName}"`)
-    res.status(200).send(pdfBuffer)
+   res.setHeader('Content-Type', 'application/pdf')
+   res.setHeader('Content-Disposition', `attachment; filename="${pdfName}"`)
+   res.setHeader('X-Original-Size', String(Buffer.byteLength(markdownText)))
+   res.setHeader('X-Pdf-Size', String(result.pdfSize))
+   res.setHeader('X-Compressed-Size', String(result.compressedSize))
+   res.setHeader('X-Compression-Ratio', String(result.ratio))
+   res.status(200).send(result.buffer)
   } catch (err) {
     next(err)
   }
