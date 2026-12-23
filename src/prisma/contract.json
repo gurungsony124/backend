@@ -60,6 +60,13 @@
                   "kind": "scalar"
                 }
               },
+              "pdfPath": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "pdf_size": {
                 "nullable": false,
                 "type": {
@@ -95,6 +102,9 @@
                 },
                 "original_size": {
                   "column": "original_size"
+                },
+                "pdfPath": {
+                  "column": "pdfPath"
                 },
                 "pdf_size": {
                   "column": "pdf_size"
@@ -155,6 +165,11 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "pdfPath": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "pdf_size": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -181,7 +196,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9293038ebc3ec0b2741ab0e01e8424b1fa0cebc6a1bfdf668148775eb682d6f1"
+    "storageHash": "06f2c5256839c51037197cade673c75eca0695beba0f8e18a267c71acd9cd750"
   },
   "execution": {
     "executionHash": "4025896dc6d12b7c897c792b29f04f73bb4790a41e8c1ed850bd4a63776275df",

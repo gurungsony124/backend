@@ -1,0 +1,85 @@
+[
+  {
+    "id": "column.Conversion.pdfPath",
+    "label": "Add column pdfPath to Conversion",
+    "summary": "Adds column pdfPath to table Conversion",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Conversion"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"pdfPath\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversion",
+          "pdfPath"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pdfPath\" on \"Conversion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pdfPath\"",
+        "sql": "ALTER TABLE \"public\".\"Conversion\" ADD COLUMN \"pdfPath\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"pdfPath\"",
+        "sql": "ALTER TABLE \"public\".\"Conversion\" ALTER COLUMN \"pdfPath\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pdfPath\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversion",
+          "pdfPath"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pdfPath\" on \"Conversion\""
+        }
+      },
+      {
+        "description": "verify column \"pdfPath\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversion",
+          "pdfPath",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"pdfPath\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversion",
+          "pdfPath"
+        ]
+      },
+      {
+        "description": "verify column \"pdfPath\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Conversion",
+          "pdfPath",
+          "text"
+        ]
+      }
+    ]
+  }
+]

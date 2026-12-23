@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9293038ebc3ec0b2741ab0e01e8424b1fa0cebc6a1bfdf668148775eb682d6f1'>;
+  StorageHashBase<'06f2c5256839c51037197cade673c75eca0695beba0f8e18a267c71acd9cd750'>;
 export type ExecutionHash =
   ExecutionHashBase<'4025896dc6d12b7c897c792b29f04f73bb4790a41e8c1ed850bd4a63776275df'>;
 export type ProfileHash =
@@ -331,6 +331,7 @@ export namespace Models {
     filename: FieldOutputTypes['public']['Conversion']['filename'];
     id: FieldOutputTypes['public']['Conversion']['id'];
     original_size: FieldOutputTypes['public']['Conversion']['original_size'];
+    pdfPath: FieldOutputTypes['public']['Conversion']['pdfPath'];
     pdf_size: FieldOutputTypes['public']['Conversion']['pdf_size'];
     status: FieldOutputTypes['public']['Conversion']['status'];
     readonly [RelationKeys]?: never;
@@ -398,6 +399,12 @@ type ContractBase = Omit<
                 readonly original_size: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pdfPath: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -469,6 +476,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly pdfPath: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly pdf_size: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -489,6 +500,7 @@ type ContractBase = Omit<
                 readonly filename: { readonly column: 'filename' };
                 readonly id: { readonly column: 'id' };
                 readonly original_size: { readonly column: 'original_size' };
+                readonly pdfPath: { readonly column: 'pdfPath' };
                 readonly pdf_size: { readonly column: 'pdf_size' };
                 readonly status: { readonly column: 'status' };
               };

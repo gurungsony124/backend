@@ -4,6 +4,8 @@ import { htmlToPdf } from '../services/pdf.services.js'
 import { AppError } from '../utils/appError.js'
 import { compressedPdf } from '../services/compress.services.js'
 import { db } from '../prisma/db.js'
+import path from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
 
 
 export const convertMarkdown = async (
@@ -29,6 +31,20 @@ export const convertMarkdown = async (
     const html = markdownToHtml(markdownText)
     const pdfBuffer = await htmlToPdf(html)
     const result = await compressedPdf(pdfBuffer)
+
+    //store pdf file
+    const convertedPdfName = `${Date.now()}-${filename.replace(/\.(md|markdown)$/i, '')}.pdf`
+    const pdfDir= path.join(
+      process.cwd(),
+      'storage',
+      'pdfs',
+   )
+    await mkdir(pdfDir, {recursive:true})
+    const pdfPath = path.join(
+       pdfDir,
+       convertedPdfName
+    )
+    await writeFile(pdfPath, result.buffer)
     await  db.orm.public.Conversion.create({
       filename,
       original_size:Buffer.byteLength(markdownText),
@@ -36,6 +52,7 @@ export const convertMarkdown = async (
       compressed_ratio:result.compressedRatio,
       compressed_size: result.compressedSize,
       status:"completed",
+      pdfPath,
     })
     
     const baseName = filename.replace(/\.(md|markdown)$/i, '').replace(/[^\w.-]/g, '_')
