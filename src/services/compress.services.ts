@@ -8,7 +8,7 @@ export interface CompressionResult {
   buffer:Buffer
   pdfSize: number
   compressedSize: number
-  ratio:number
+  compressedRatio:number
   compressed: boolean
 }
 export const compressedPdf = async(pdf:Buffer):Promise<CompressionResult> => {
@@ -39,14 +39,14 @@ export const compressedPdf = async(pdf:Buffer):Promise<CompressionResult> => {
         buffer: output,
         pdfSize,
         compressedSize:output.length,
-        ratio: Number((((pdfSize - output.length) / pdfSize) * 100).toFixed(2)),        compressed: true,
+        compressedRatio: Number((((pdfSize - output.length) / pdfSize) * 100).toFixed(2)),        compressed: true,
       }
     }
-    return {buffer: pdf, pdfSize, compressedSize: pdfSize, ratio:0, compressed: false}
+    return {buffer: pdf, pdfSize, compressedSize: pdfSize, compressedRatio:0, compressed: false}
   }
  catch (err) {
     console.error('Compression failed, returning original PDF:', err)
-    return { buffer: pdf, pdfSize, compressedSize: pdfSize, ratio: 0, compressed: false }
+    return { buffer: pdf, pdfSize, compressedSize: pdfSize, compressedRatio: 0, compressed: false }
   }
   finally{
     await rm(dir, {recursive:true, force:true})

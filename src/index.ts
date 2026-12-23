@@ -1,6 +1,8 @@
 import express from 'express'
 import { errorHandler } from './middleware/errorHandler.js';
 import convertRoutes from './routes/convert.routes.js'
+import { getConversion, getConversionById } from './controller/conversion-history.controller.js';
+import { deleteConversionById } from './controller/conversion-history.controller.js';
 export const app = express();
 app.use(express.json())
 
@@ -8,6 +10,9 @@ app.get('/',(req,res) => {
   res.send("Hello")
 })
 app.use('/api/convert', convertRoutes)
+
+app.use('/api/conversion', getConversion)
+app.use('/api/conversionsById/:id', getConversionById)
+app.delete('/api/conversion-delete/:id', deleteConversionById)
+
 app.use(errorHandler)
-
-

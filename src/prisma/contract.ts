@@ -10,6 +10,7 @@ export const contract = defineContract({ requiredCapabilities: [...postgres18, .
       compressed_size:field.column(type.Int()),
       compressed_ratio: field.column(type.Float()),
       status:field.column(type.String()),
+      pdfPath:field.column(type.String()),
       created_at:  field.column(type.DateTime()).default(now()).onCreate(gen.now()),
     },
   }); 
