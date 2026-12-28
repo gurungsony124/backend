@@ -57,6 +57,8 @@ export  async function downloadPdfConversion(req:Request<{id:string}>, res:Respo
     'Content-Disposition',
     `attachment; filename="${conversionPdf.filename.replace(/\.(md|markdown)$/i, '')}.pdf"`
   )
+   res.setHeader('Cache-Control', 'no-store')
+  res.setHeader('Content-Length', pdfBuffer.length)
   return res.status(200).send(pdfBuffer)
     
 }
