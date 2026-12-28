@@ -5,7 +5,7 @@ import { AppError } from '../utils/appError.js'
 import { compressedPdf } from '../services/compress.services.js'
 import { db } from '../prisma/db.js'
 import path from 'node:path'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 
 export const convertMarkdown = async (
@@ -45,7 +45,7 @@ export const convertMarkdown = async (
        convertedPdfName
     )
     await writeFile(pdfPath, result.buffer)
-    await  db.orm.public.Conversion.create({
+     await  db.orm.public.Conversion.create({
       filename,
       original_size:Buffer.byteLength(markdownText),
       pdf_size:result.pdfSize,
@@ -53,7 +53,7 @@ export const convertMarkdown = async (
       compressed_size: result.compressedSize,
       status:"completed",
       pdfPath,
-    })
+    }) 
     
     const baseName = filename.replace(/\.(md|markdown)$/i, '').replace(/[^\w.-]/g, '_')
     const pdfName = `${baseName || 'converted'}.pdf`
