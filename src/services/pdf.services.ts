@@ -21,7 +21,9 @@ const wrapHtml = (body:string):string => `
 </html>` 
 
 export const htmlToPdf = async(html:string):Promise<Buffer> => {
-  const browser = await puppeteer.launch({headless:true})
+  const browser = await puppeteer.launch({headless:true,
+     args: ['--no-sandbox', '--disable-setuid-sandbox'],
+  })
    try {
     const page = await browser.newPage()
     await page.setJavaScriptEnabled(false) // security: no scripts run
