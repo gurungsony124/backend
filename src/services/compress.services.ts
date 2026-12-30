@@ -32,8 +32,7 @@ export const compressedPdf = async(pdf:Buffer):Promise<CompressionResult> => {
     inPath,
   ],
   { timeout: timeoutMs }    )
-    const output = await readFile(outPath)
-     console.log('gs output size:', output.length, 'original:', pdfSize)
+    const output = await readFile(outPath) 
     if(output.length < pdfSize){
       return{
         buffer: output,
